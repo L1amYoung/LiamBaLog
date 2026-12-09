@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>BA Inbox: chọn giao diện</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f4f2;--card:#fff;--ink:#18181b;--ink-2:#3a3a40;--muted:#6b6b70;--rule:#e4e4e0;--accent:#2f55d4;--font:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--font)}
+.wrap{max-width:1560px;margin:0 auto;padding:32px max(3vw,16px) 64px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 26px;max-width:85ch}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,680px),1fr))}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.cur{box-shadow:0 0 0 2px var(--accent)}
+.frame{position:relative;aspect-ratio:1440/900;overflow:hidden;border-bottom:1px solid var(--rule);background:#e9e9e6}
+.frame iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+.body{padding:16px 18px 18px;display:grid;gap:10px}
+.body h2{font-size:18px;margin:0;display:flex;gap:10px;align-items:center}
+.src{font-size:12.5px;color:var(--muted)}
+.body p{margin:0;font-size:14px;color:var(--ink-2)}
+.skins{display:flex;flex-wrap:wrap;gap:6px}
+.skins button{display:inline-flex;align-items:center;gap:7px;font:500 12.5px var(--font);border:1px solid var(--rule);background:#fff;color:var(--ink-2);border-radius:99px;padding:4px 11px 4px 5px;cursor:pointer}
+.skins button i{width:16px;height:16px;border-radius:50%;border:1px solid #0000001f}
+.skins button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 13.5px var(--font);border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--rule);background:#fff;color:var(--ink);text-decoration:none}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tag{font-size:12px;font-weight:600;color:var(--accent);background:#2f55d41a;border-radius:99px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Chọn giao diện cho BA Inbox</h1>
+  <p class="lede">5 bố cục khác nhau, mỗi cái học từ một sản phẩm. Dữ liệu là thật. Dưới mỗi bố cục có 5 bộ màu để thử phối. "Xem lớn" mở đầy đủ để bấm thử; "Dùng giao diện này" áp cho trang chính, đổi lại lúc nào cũng được.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const SKINS = {navy:['Navy','#13295e'], claude:['Claude','#cc785c'], linear:['Linear','#08090a'], notion:['Notion','#ffffff'], coral:['Coral','#d4593d']};
+const LAYOUTS = [
+  {k:'sidebar', n:'Sidebar', s:'Học từ Linear, Claude.ai', skin:'linear', d:'Thanh bên trái chứa mục và trạng thái job; giữa là một danh sách việc gom theo nhóm, có thanh lọc; bên phải là ticket, lịch, bản tin.'},
+  {k:'focus', n:'Focus', s:'Học từ Things 3, Apple Reminders', skin:'coral', d:'Bỏ thanh bên, chỉ một cột ở giữa, nhiều khoảng trắng, checkbox tròn. Ít thứ trên màn hình nhất, nhìn là biết làm gì tiếp.'},
+  {k:'board', n:'Board', s:'Học từ Trello, Linear board view', skin:'navy', d:'4 cột kanban: Trả lời, Nghiệm thu, Spec, Kẹt. Mỗi việc là một thẻ nhỏ. Nhìn tổng quan cả 4 nhóm cùng lúc.'},
+  {k:'mail', n:'Mail', s:'Học từ Superhuman, Outlook', skin:'claude', d:'3 khung như hộp thư: danh sách việc ngắn gọn ở giữa, bấm vào một việc thì bên phải hiện đầy đủ, có nút "Đánh dấu xong" và "Mở bản tin gốc".'},
+  {k:'doc', n:'Doc', s:'Học từ Notion daily note', skin:'notion', d:'Trang như một tài liệu: tiêu đề lớn, các nhóm là heading, việc là to-do. Không khung, không viền, đọc như ghi chú buổi sáng.'}];
+const ICONS = {lucide:'Lucide', phosphor:'Phosphor duotone'};
+const curL = localStorage.getItem('baLayout') || 'mail', curS = localStorage.getItem('baSkin') || 'notion', curI = localStorage.getItem('baIcons') || 'lucide';
+const MODE = new URLSearchParams(location.search).get('mode');
+// cards: normal = one per layout; mode=icons = Mail x {claude, notion} x 3 icon sets
+const CARDS = MODE === 'icons'
+  ? ['claude', 'notion'].flatMap(s => Object.keys(ICONS).map(i => ({id: s + '-' + i, l: 'mail', skin: s, icons: i, n: `Mail · ${SKINS[s][0]} · ${ICONS[i]}`, s: i === 'phosphor' ? 'phosphor-icons/core (MIT), kiểu duotone hai lớp' : i === 'lucide' ? 'lucide-icons/lucide (MIT), nét mảnh, gần với icon của Claude.ai' : 'Icon tự vẽ lúc trước', d: ''})))
+  : LAYOUTS.map(l => ({id: l.k, l: l.k, skin: l.k === curL ? curS : l.skin, icons: curI, n: l.n, s: l.s, d: l.d}));
+const st = {}; CARDS.forEach(c => st[c.id] = {skin: c.skin, icons: c.icons});
+const url = c => `/?layout=${c.l}&skin=${st[c.id].skin}&icons=${st[c.id].icons}#home`;
+if (MODE === 'icons') { document.querySelector('h1').textContent = 'So sánh icon: Mail với Claude và Notion'; document.querySelector('.lede').textContent = 'Cùng bố cục Mail, 2 bộ màu, 3 bộ icon. Bấm "Xem lớn" để nhìn rõ icon, "Dùng giao diện này" để áp luôn.'; }
+document.getElementById('grid').innerHTML = CARDS.map(c => { const isCur = c.l === curL && st[c.id].skin === curS && st[c.id].icons === curI; return `<article class="card ${isCur ? 'cur' : ''}" data-id="${c.id}">
+  <div class="frame"><iframe loading="lazy" title="${c.n}" src="${url(c)}" tabindex="-1"></iframe></div>
+  <div class="body"><h2>${c.n}${isCur ? '<span class="tag">đang dùng</span>' : ''}</h2>
+    <div class="src">${c.s}</div>${c.d ? `<p>${c.d}</p>` : ''}
+    ${MODE === 'icons' ? '' : `<div class="skins">${Object.entries(SKINS).map(([k, [n, col]]) => `<button data-skin="${k}" aria-pressed="${st[c.id].skin === k}"><i style="background:${col}"></i>${n}</button>`).join('')}</div>
+    <div class="skins">${Object.entries(ICONS).map(([k, n]) => `<button data-icons="${k}" aria-pressed="${st[c.id].icons === k}">${n}</button>`).join('')}</div>`}
+    <div class="acts"><a class="btn" data-open href="${url(c)}" target="_blank">Xem lớn</a><button class="btn primary" data-use>Dùng giao diện này</button></div></div></article>`; }).join('');
+const fit = () => document.querySelectorAll('.frame').forEach(f => f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1440})`);
+addEventListener('resize', fit); fit();
+document.getElementById('grid').addEventListener('click', e => {
+  const card = e.target.closest('.card'); if (!card) return; const c = CARDS.find(x => x.id === card.dataset.id);
+  const s = e.target.closest('[data-skin]'), ic = e.target.closest('[data-icons]');
+  if (s || ic) {
+    if (s) { st[c.id].skin = s.dataset.skin; card.querySelectorAll('[data-skin]').forEach(b => b.setAttribute('aria-pressed', b === s)); }
+    if (ic) { st[c.id].icons = ic.dataset.icons; card.querySelectorAll('[data-icons]').forEach(b => b.setAttribute('aria-pressed', b === ic)); }
+    card.querySelector('iframe').src = url(c); card.querySelector('[data-open]').href = url(c);
+  }
+  if (e.target.closest('[data-use]')) { localStorage.setItem('baLayout', c.l); localStorage.setItem('baSkin', st[c.id].skin); localStorage.setItem('baIcons', st[c.id].icons); location.href = '/'; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>BA Inbox</title>
+<meta name="claude:search" content="Local inbox for a business analyst's scheduled jobs. Today's work is one grouped list: messages to answer, tickets to accept, decisions to add to specs and stuck items, each with a done checkbox, beside a ticket state bar, today's job schedule and the latest briefs. Other views hold every brief, a searchable Teams knowledge base and job status with a run-now button.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script>{if(localStorage.getItem('baUiV')!=='2'){localStorage.setItem('baLayout','mail');localStorage.setItem('baSkin','notion');localStorage.setItem('baIcons','lucide');localStorage.setItem('baUiV','2');}const p=new URLSearchParams(location.search),h=document.documentElement,k=p.get('skin')||localStorage.getItem('baSkin'),l=p.get('layout')||localStorage.getItem('baLayout')||'mail',i=p.get('icons')||localStorage.getItem('baIcons')||'lucide';h.dataset.skin=k||'notion';if(h.dataset.skin==='navy')delete h.dataset.skin;h.dataset.layout=l;h.dataset.icons=i;}</script>
+<style>
+/* Layout: app shell (sidebar nav + one grouped inbox + slim side card), Operate mode.
+   Rules: Impeccable craft floor + Hallmark floor (tokens only, SVG icons, no dot-joined meta, themed browser surfaces, reduced motion).
+   Skins: tokens from awesome-design-md (claude, linear.app, notion) and Hallmark (coral). */
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(oklch(97.4% .006 260),oklch(17% .03 265));
+  --paper-2:light-dark(oklch(100% 0 0),oklch(21.5% .035 265));
+  --paper-3:light-dark(oklch(95.6% .01 260),oklch(26% .04 265));
+  --ink:light-dark(oklch(22% .045 265),oklch(94% .01 260));
+  --ink-2:light-dark(oklch(36% .035 265),oklch(82% .02 260));
+  --muted:light-dark(oklch(50% .03 265),oklch(70% .03 262));
+  --rule:light-dark(oklch(91.5% .012 260),oklch(31% .04 265));
+  --band:oklch(23% .08 266);--band-2:oklch(30% .09 266);--band-ink:oklch(97% .01 260);--band-mute:oklch(78% .045 262);--band-line:transparent;
+  --rose:light-dark(oklch(56% .21 6),oklch(72% .17 6));
+  --blue:light-dark(oklch(52% .19 264),oklch(74% .13 262));
+  --green:light-dark(oklch(52% .13 160),oklch(78% .14 160));
+  --amber:light-dark(oklch(62% .15 65),oklch(82% .14 75));
+  --violet:light-dark(oklch(55% .2 295),oklch(76% .13 295));
+  --grey:light-dark(oklch(66% .025 262),oklch(60% .03 262));
+  --link:light-dark(oklch(48% .19 264),oklch(80% .1 262));
+  --focus:oklch(62% .19 264);
+  --l-ok:oklch(82% .13 160);--l-run:oklch(82% .1 240);--l-warn:oklch(85% .12 80);--l-bad:oklch(78% .15 10);
+  --font:"Be Vietnam Pro",system-ui,sans-serif;--font-head:var(--font);--mono:"JetBrains Mono",ui-monospace,monospace;
+  --h1w:700;--hw:600;
+  --r-card:14px;--r-ctl:9px;--r-pill:999px;
+  --shadow:0 1px 2px oklch(25% .05 265 / .05),0 8px 24px -12px oklch(25% .05 265 / .14);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html[data-skin=claude]{color-scheme:light;
+  --paper:#faf9f5;--paper-2:#fffdf9;--paper-3:#f3eee5;--ink:#141413;--ink-2:#3d3d3a;--muted:#6c6a64;--rule:#e6dfd8;
+  --band:#f3eee5;--band-2:#e6ddcf;--band-ink:#141413;--band-mute:#5f5d57;--band-line:#e6dfd8;
+  --rose:#c15f3c;--blue:#3f7f9e;--green:#3e8a55;--amber:#b7791f;--violet:#8a6bb8;--grey:#a8a49b;
+  --link:#a9583e;--focus:#cc785c;--l-ok:#3e8a55;--l-run:#3f7f9e;--l-warn:#b7791f;--l-bad:#c64545;
+  --font:"Inter",system-ui,sans-serif;--font-head:"Source Serif 4",Georgia,serif;--h1w:500;--hw:600;--shadow:0 1px 0 #e6dfd8}
+html[data-skin=linear]{color-scheme:dark;
+  --paper:#08090a;--paper-2:#0f1011;--paper-3:#18191a;--ink:#f7f8f8;--ink-2:#d0d6e0;--muted:#8a8f98;--rule:#23252a;
+  --band:#0b0c0d;--band-2:#1c1d1f;--band-ink:#f7f8f8;--band-mute:#8a8f98;--band-line:#23252a;
+  --rose:#828fff;--blue:#4ea7fc;--green:#4cb782;--amber:#f2994a;--violet:#b59aff;--grey:#62666d;
+  --link:#828fff;--focus:#5e6ad2;--l-ok:#4cb782;--l-run:#4ea7fc;--l-warn:#f2994a;--l-bad:#eb5757;
+  --font:"Inter",system-ui,sans-serif;--h1w:600;--hw:600;--r-card:10px;--shadow:none}
+html[data-skin=notion]{color-scheme:light;
+  --paper:#ffffff;--paper-2:#ffffff;--paper-3:#f6f5f4;--ink:#1a1a1a;--ink-2:#37352f;--muted:#787671;--rule:#e9e7e3;
+  --band:#f8f8f7;--band-2:#ebeae7;--band-ink:#1a1a1a;--band-mute:#5d5b54;--band-line:#e9e7e3;
+  --rose:#c4407f;--blue:#0075de;--green:#14873a;--amber:#c45200;--violet:#5645d4;--grey:#a5a29c;
+  --link:#0075de;--focus:#0075de;--l-ok:#14873a;--l-run:#0075de;--l-warn:#c45200;--l-bad:#d1293d;
+  --font:"Inter",system-ui,sans-serif;--h1w:700;--hw:600;--r-card:10px;--shadow:0 1px 2px #0000000a,0 2px 8px -4px #0000000f}
+html[data-skin=coral]{color-scheme:light;
+  --paper:oklch(97% .006 55);--paper-2:oklch(99% .004 80);--paper-3:oklch(94.5% .007 55);--ink:oklch(21% .012 38);--ink-2:oklch(29% .013 40);--muted:oklch(47% .013 45);--rule:oklch(88% .009 55);
+  --band:oklch(22% .011 40);--band-2:oklch(30% .013 40);--band-ink:oklch(96.5% .006 70);--band-mute:oklch(76% .012 60);
+  --rose:oklch(56% .165 29);--blue:oklch(50% .09 245);--green:oklch(50% .1 155);--amber:oklch(60% .13 70);--violet:oklch(52% .11 300);--grey:oklch(70% .012 55);
+  --link:oklch(48% .14 30);--focus:oklch(54% .17 30);
+  --font:"Plus Jakarta Sans",system-ui,sans-serif;--h1w:700;--hw:700;--r-card:10px;--shadow:0 1px 2px oklch(20% .01 35 / .05)}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--font);-webkit-font-smoothing:antialiased;caret-color:var(--focus);scrollbar-color:var(--rule) transparent;
+  display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+::selection{background:color-mix(in oklch,var(--focus) 24%,transparent)}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--font-head);font-weight:var(--hw);line-height:1.2;margin:0;text-wrap:balance;overflow-wrap:break-word}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--band);color:var(--band-ink);border-right:1px solid var(--band-line);display:flex;flex-direction:column;gap:22px;padding:18px 12px 16px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--focus);color:#fff}
+.logo .ico{width:17px;height:17px;stroke-width:2}
+.brand b{font:var(--h1w) 17px var(--font-head);letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;color:var(--band-mute);font-weight:400;margin-top:1px}
+.navi{display:grid;gap:2px}
+.navi button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--band-mute);font:500 14px var(--font);text-align:left;cursor:pointer;transition:background-color .15s,color .15s}
+.navi button:hover{background:color-mix(in oklch,var(--band-2) 70%,transparent);color:var(--band-ink)}
+.navi button[aria-selected=true]{background:var(--band-2);color:var(--band-ink);font-weight:600}
+.navi .c{margin-left:auto;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--band-mute)}
+.side h4{font-size:12.5px;font-weight:500;color:var(--band-mute);margin:0 0 6px;padding:0 10px}
+.joblist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.joblist li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--band-ink)}
+.joblist li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.joblist .ico{width:15px;height:15px;stroke-width:2.2}
+.joblist .t{font-size:12px;color:var(--band-mute);font-variant-numeric:tabular-nums}
+.j-ok{color:var(--l-ok)}.j-run{color:var(--l-run)}.j-warn{color:var(--l-warn)}.j-bad{color:var(--l-bad)}.j-{color:var(--band-mute)}
+.foot{margin-top:auto;display:grid;gap:2px}
+.foot a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--band-mute);text-decoration:none;font-size:13.5px}
+.foot a:hover{background:color-mix(in oklch,var(--band-2) 70%,transparent);color:var(--band-ink)}
+
+/* main */
+.main{padding:30px clamp(16px,3vw,44px) 64px;max-width:1280px;width:100%}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}
+.pagehead h1{font-size:clamp(26px,2.6vw,32px);font-weight:var(--h1w);letter-spacing:-.025em}
+.pagehead .sub{color:var(--muted);font-size:14.5px;margin-top:4px}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin-bottom:20px;background:color-mix(in oklch,var(--focus) 7%,var(--paper-2));border:1px solid color-mix(in oklch,var(--focus) 22%,var(--rule));border-radius:12px;font-size:14.5px;color:var(--ink-2)}
+.callout .ico{color:var(--focus);margin-top:2px}
+.callout b{color:var(--ink);font-weight:600}
+.home{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+.seg{display:flex;flex-wrap:nowrap;gap:13px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin-bottom:14px}
+.seg button{display:inline-flex;align-items:center;gap:6px;flex:none;padding:8px 1px 9px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font:500 13.5px var(--font);white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.seg .ico{display:none}
+.seg .n{font-size:11.5px;font-weight:600;color:var(--c,var(--ink-2));background:color-mix(in oklch,var(--c,var(--grey)) 13%,transparent);border-radius:99px;padding:0 7px;font-variant-numeric:tabular-nums}
+.group.folded .group-h{background:none;color:var(--muted);font-weight:500;font-size:13px;padding:10px 16px}
+.group.folded .group-h .ico{color:var(--green)}
+.group.folded .n{color:var(--muted)}
+.undo{all:unset;margin-left:auto;font-size:12.5px;color:var(--muted);cursor:pointer;border-radius:4px}
+.undo:hover{color:var(--link);text-decoration:underline}
+.inbox{background:var(--paper-2);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.group+.group{border-top:1px solid var(--rule)}
+.group-h{display:flex;align-items:center;gap:10px;padding:13px 18px;font-size:14px;font-weight:600;background:color-mix(in oklch,var(--c) 5%,var(--paper-2))}
+.group-h .ico{color:var(--c);width:17px;height:17px}
+.group-h .n{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.group ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s var(--ease),opacity .25s}
+.row>div{overflow:hidden}
+.row.gone{grid-template-rows:0fr;opacity:0}
+.item-in{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:13px 18px;border-top:1px solid var(--rule);transition:background-color .15s}
+.item-in:hover{background:var(--paper-3)}
+.check{appearance:none;width:18px;height:18px;margin:2px 0 0;border:1.6px solid var(--grey);border-radius:5px;background:var(--paper-2);cursor:pointer;display:grid;place-items:center;transition:background-color .15s,border-color .15s}
+.check:hover{border-color:var(--c)}
+.check:checked{background:var(--c);border-color:var(--c)}
+.check:checked::after{content:"";width:9px;height:5px;border:2px solid var(--paper-2);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.txt{font-size:14.5px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+.txt b{font-weight:600;color:var(--ink)}
+.txt code{font:500 13px var(--mono)}
+.src{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--muted);margin-top:3px}
+.tid{font:500 12.5px var(--mono);background:var(--paper-3);border:1px solid var(--rule);border-radius:6px;padding:0 5px;text-decoration:none;white-space:nowrap;color:var(--link)}
+.tid:hover{border-color:var(--link)}
+.none{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;padding:14px 18px;border-top:1px solid var(--rule)}
+.none .ico{color:var(--green)}
+.donefold{all:unset;display:block;font-size:12.5px;color:var(--muted);padding:9px 18px 11px 52px;border-top:1px solid var(--rule);cursor:pointer;width:100%;box-sizing:border-box}
+.donefold:hover{color:var(--link)}
+.empty{padding:40px 18px;text-align:center;color:var(--muted)}
+
+.rail{padding:0;overflow:hidden}
+.rail section{padding:18px 20px}
+.rail section+section{border-top:1px solid var(--rule)}
+.rail h2{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px}
+.rail h2 .ico{width:16px;height:16px;color:var(--muted)}
+.bar{display:flex;gap:3px;height:10px}
+.bar span{display:block;height:100%;border-radius:3px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend i{width:9px;height:9px;border-radius:3px;flex:none}
+.legend b{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-width:1.1em}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.sched li:first-child{border-top:0;padding-top:0}
+.sched .t{font-weight:600;font-variant-numeric:tabular-nums}
+.sched .past{color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.tag.ok{background:color-mix(in oklch,var(--green) 14%,transparent);color:var(--green)}
+.tag .ico{width:12px;height:12px;stroke-width:2.4}
+.news{display:grid}
+.news button{all:unset;cursor:pointer;display:block;border-top:1px solid var(--rule);padding:12px 0;border-radius:4px}
+.news button:first-child{border-top:0;padding-top:0}
+.news button:last-child{padding-bottom:0}
+.news button:hover h3{color:var(--link)}
+.news h3{font-size:14px;font-weight:600;margin-bottom:3px;transition:color .15s}
+.news p{margin:0 0 5px;font-size:13px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--muted)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.note .ico{width:15px;height:15px;margin-top:1px}
+
+/* briefs + kb */
+.panel{background:var(--paper-2);border:1px solid var(--rule);border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--shadow)}
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,330px) minmax(0,1fr);align-items:start}
+.list{display:grid;gap:2px;max-height:74vh;overflow:auto;margin:0 -10px;padding:0 4px}
+.item{display:grid;gap:3px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;border-radius:9px;transition:background-color .15s}
+.item:hover{background:var(--paper-3)}
+.item[aria-current=true]{background:color-mix(in oklch,var(--focus) 11%,transparent)}
+.item b{font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font:500 13px var(--font);border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-2);border-radius:var(--r-pill);padding:5px 12px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--focus);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.reader{font-size:15px;line-height:1.7;overflow-wrap:anywhere;padding:28px 32px}
+.reader h2{font-size:23px;font-weight:var(--h1w);letter-spacing:-.02em;margin:10px 0 8px}
+.reader h3{font-size:15.5px;margin:24px 0 6px;padding-top:16px;border-top:1px solid var(--rule)}
+.reader ul{padding-left:20px;margin:6px 0}
+.reader li{margin:5px 0}
+.reader li::marker{color:var(--muted)}
+.reader p{margin:8px 0;max-width:72ch}
+.reader pre{white-space:pre-wrap;font:13px/1.65 var(--mono);background:var(--paper-3);padding:18px;border-radius:10px;overflow-x:auto;margin:12px 0 0}
+.searchbox{position:relative;margin-bottom:12px}
+.searchbox .ico{position:absolute;left:12px;top:50%;translate:0 -50%;color:var(--muted)}
+input[type=search]{width:100%;font:14.5px var(--font);padding:10px 14px 10px 38px;border:1px solid var(--rule);border-radius:var(--r-ctl);background:var(--paper-3);color:var(--ink);transition:border-color .15s,background-color .15s}
+input[type=search]:focus{border-color:var(--focus);background:var(--paper-2);outline:none}
+mark{background:color-mix(in oklch,var(--amber) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+
+/* jobs */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;padding:4px 14px 12px;border-bottom:1px solid var(--rule)}
+td{padding:15px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background-color .15s}
+tbody tr:hover{background:var(--paper-3)}
+td b{font-weight:600}
+.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.nw{white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px 3px 8px;border-radius:var(--r-pill);white-space:nowrap;background:color-mix(in oklch,var(--sc) 13%,transparent);color:var(--sc)}
+.status .ico{width:13px;height:13px;stroke-width:2.2}
+.btn{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--font);background:var(--paper-2);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:7px 13px;min-height:36px;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
+.btn .ico{width:14px;height:14px}
+.btn:hover{border-color:var(--focus);color:var(--focus)}
+.btn:disabled{opacity:.55;cursor:default}
+details summary{cursor:pointer;color:var(--link);font-size:12.5px;margin-top:8px;width:fit-content}
+.tries{font-size:12.5px;color:var(--muted);margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.tries li{display:flex;gap:10px}
+.tries .r-sent{color:var(--green)}.tries .r-failed{color:var(--rose)}
+
+html[data-icons=lucide] .ico{stroke-width:1.75}
+html[data-icons=phosphor] .ico{transform:scale(1.1)}
+.rail section{container-type:inline-size}
+@container (max-width:250px){
+  .legend{grid-template-columns:minmax(0,1fr)}
+  .sched li{grid-template-columns:42px minmax(0,1fr) auto}
+  .tag .tt{display:none}
+  .tag{padding:3px}
+}
+/* ===== layouts ===== */
+.right{display:grid;gap:18px}
+.detail{display:none}
+/* top bar instead of sidebar: focus, board, doc */
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) body{grid-template-columns:minmax(0,1fr)}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .side{position:sticky;z-index:5;height:auto;flex-direction:row;align-items:center;gap:18px;padding:10px max(3vw,16px);border-right:0;border-bottom:1px solid var(--band-line);overflow:visible}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) :is(.brand small,.side .jobs){display:none}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .navi{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .navi button{width:auto;white-space:nowrap}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .navi .c{margin-left:4px}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .foot{margin:0 0 0 auto}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .home{grid-template-columns:minmax(0,1fr)}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .right{order:-1}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html:is([data-layout=focus],[data-layout=board]) .rail section+section{border-top:0;border-left:1px solid var(--rule)}
+html:is([data-layout=focus],[data-layout=board],[data-layout=doc]) .news p{-webkit-line-clamp:1}
+
+/* 2. focus (Things 3): one calm centred column */
+html[data-layout=focus] .main{max-width:880px;margin:0 auto;padding-top:40px}
+html[data-layout=focus] .pagehead h1{font-size:clamp(30px,3.4vw,38px)}
+html[data-layout=focus] .inbox{border-radius:16px}
+html[data-layout=focus] .group-h{background:none;padding:18px 22px 8px;font-size:15px}
+html[data-layout=focus] .item-in{border-top:0;padding:10px 22px}
+html[data-layout=focus] .check{border-radius:50%}
+html[data-layout=focus] .check:checked::after{width:8px;height:4px}
+html[data-layout=focus] .none,html[data-layout=focus] .donefold{border-top:0}
+html[data-layout=focus] .group+.group{border-top:1px solid var(--rule)}
+
+/* 3. board (kanban) */
+html[data-layout=board] .main{max-width:none}
+html[data-layout=board] #seg{display:none}
+html[data-layout=board] .inbox{background:none;border:0;box-shadow:none;overflow:visible;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+html[data-layout=board] .group{background:var(--paper-3);border:1px solid var(--rule);border-radius:var(--r-card);padding:4px 8px 8px}
+html[data-layout=board] .group+.group{border-top:1px solid var(--rule)}
+html[data-layout=board] .group-h{background:none;padding:10px 6px 8px}
+html[data-layout=board] .group-h .n{margin-left:auto;background:var(--paper-2);border:1px solid var(--rule);border-radius:99px;padding:0 8px;font-size:12px}
+html[data-layout=board] .group ul{display:grid;gap:8px}
+html[data-layout=board] .item-in{background:var(--paper-2);border:1px solid var(--rule);border-radius:10px;padding:11px 12px;box-shadow:0 1px 2px #0000000d}
+html[data-layout=board] .item-in:hover{border-color:color-mix(in oklch,var(--c) 50%,var(--rule));background:var(--paper-2)}
+html[data-layout=board] .none,html[data-layout=board] .donefold{border-top:0;padding:10px 6px}
+
+/* 4. mail (3 panes) */
+html[data-layout=mail] .main{max-width:none}
+html[data-layout=mail] .home{grid-template-columns:minmax(0,470px) minmax(0,1fr)}
+html[data-layout=mail] .detail{display:block;padding:28px 32px}
+html[data-layout=mail] .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-layout=mail] .rail section+section{border-top:0;border-left:1px solid var(--rule)}
+html[data-layout=mail] .news p{-webkit-line-clamp:1}
+html[data-layout=mail] .group-h{padding:10px 16px;font-size:13px}
+html[data-layout=mail] .item-in{padding:10px 16px;cursor:pointer}
+html[data-layout=mail] .txt{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-layout=mail] .src{display:none}
+html[data-layout=mail] .row.sel .item-in{background:color-mix(in oklch,var(--c) 12%,var(--paper-2))}
+.detail .kind{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--c);padding:4px 11px 4px 9px;border-radius:99px;background:color-mix(in oklch,var(--c) 12%,transparent)}
+.detail .kind .ico{width:15px;height:15px}
+.detail .big{font-size:18px;line-height:1.6;color:var(--ink);margin:16px 0 10px;max-width:70ch;overflow-wrap:anywhere}
+.detail .big b{font-weight:600}
+.detail .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.btn.primary{background:var(--c,var(--focus));border-color:var(--c,var(--focus));color:#fff}
+.btn.primary:hover{color:#fff;filter:brightness(1.08)}
+
+/* 5. doc (Notion daily note) */
+html[data-layout=doc] .main{max-width:780px;margin:0 auto;padding-top:56px}
+html[data-layout=doc] .pagehead h1{font-size:clamp(34px,4vw,44px);letter-spacing:-.03em}
+html[data-layout=doc] #seg{display:none}
+html[data-layout=doc] .inbox{background:none;border:0;box-shadow:none;overflow:visible}
+html[data-layout=doc] .group{margin-top:30px}
+html[data-layout=doc] .group+.group{border-top:0}
+html[data-layout=doc] .group-h{background:none;padding:0 0 8px;font:var(--hw) 20px var(--font-head);letter-spacing:-.01em;border-bottom:1px solid var(--rule)}
+html[data-layout=doc] .item-in{border-top:0;padding:8px 2px}
+html[data-layout=doc] .item-in:hover{background:none}
+html[data-layout=doc] .none,html[data-layout=doc] .donefold{border-top:0;padding-left:2px}
+html[data-layout=doc] .rail{background:none;border:0;box-shadow:none;gap:12px;overflow:visible}
+html[data-layout=doc] .rail section{background:var(--paper-3);border-radius:12px;padding:14px 16px}
+html[data-layout=doc] .rail section+section{border-top:0}
+html[data-layout=doc] .callout{margin-top:6px}
+
+@media(max-width:860px){
+  html[data-layout] .rail{grid-template-columns:minmax(0,1fr)}
+  html[data-layout] .rail section+section{border-left:0}
+  html[data-layout=mail] .home{grid-template-columns:minmax(0,1fr)}
+  html[data-layout=mail] .detail{display:none}
+  html[data-layout] .side{flex-direction:row}
+}
+
+.fade{animation:in .35s var(--ease) both}
+@keyframes in{from{opacity:0;translate:0 6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:1120px){.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+  body{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;z-index:5;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--band-line);overflow:visible}
+  .brand small,.side .jobs,.foot{display:none}
+  .navi{display:flex;overflow-x:auto;scrollbar-width:none}
+  .navi button{width:auto;white-space:nowrap}
+  .navi .c{margin-left:4px}
+  .split{grid-template-columns:minmax(0,1fr)}.list{max-height:none}.reader{padding:20px}
+  .main{padding-top:22px}
+}
+@media(max-width:600px){
+  .navi button .ico{display:none}
+  table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--rule)}.stack tr:hover{background:none}
+  .stack td{display:block;text-align:right;border:0;padding:5px 0}.stack td::before{content:attr(data-l);float:left;margin-right:12px;color:var(--muted);font-size:13px}
+  .stack td:first-child{text-align:left}.stack td:first-child::before,.stack td:last-child::before{display:none}
+}
+</style>
+</head>
+<body>
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M15 18h-5" />
+  <path d="M18 14h-8" />
+  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" />
+  <rect width="8" height="4" x="10" y="6" rx="1" /></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-cog" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+  <path d="M8 12h.01" />
+  <path d="M12 12h.01" />
+  <path d="M16 12h.01" /></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-spec" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z" />
+  <path d="M14.487 7.858A1 1 0 0 1 14 7V2" />
+  <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516" />
+  <path d="M8 18h1" /></symbol><symbol id="i-stuck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <line x1="10" x2="10" y1="15" y2="9" />
+  <line x1="14" x2="14" y1="15" y2="9" /></symbol><symbol id="i-all" viewBox="0 0 24 24"><path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" /></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M18 17V9" />
+  <path d="M13 17V5" />
+  <path d="M8 17v-3" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-run" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" /></symbol><symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6l4 2" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="m15 9-6 6" />
+  <path d="m9 9 6 6" /></symbol><symbol id="i-dash" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M8 12h8" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" /></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+</svg>
+
+<aside class="side">
+  <div class="brand"><span class="logo"><svg class="ico"><use href="#i-inbox"/></svg></span><div><b>BA Inbox</b><small id="today"></small></div></div>
+  <nav class="navi" role="tablist" aria-label="Mục">
+    <button role="tab" data-tab="home" aria-selected="true"><svg class="ico"><use href="#i-home"/></svg>Hôm nay<span class="c" id="cHome"></span></button>
+    <button role="tab" data-tab="msgs" aria-selected="false"><svg class="ico"><use href="#i-news"/></svg>Bản tin<span class="c" id="cMsgs"></span></button>
+    <button role="tab" data-tab="kb" aria-selected="false"><svg class="ico"><use href="#i-book"/></svg>Knowledge<span class="c" id="cKb"></span></button>
+    <button role="tab" data-tab="jobs" aria-selected="false"><svg class="ico"><use href="#i-cog"/></svg>Jobs</button>
+  </nav>
+  <div class="jobs"><h4>Job tự động</h4><ul class="joblist" id="lights"></ul></div>
+  <div class="foot"><a href="preview.html"><svg class="ico"><use href="#i-palette"/></svg>Đổi giao diện</a></div>
+</aside>
+
+<main class="main">
+  <div class="pagehead"><div><h1 id="ptitle">Hôm nay</h1><div class="sub" id="psub">Đang tải…</div></div></div>
+
+  <section id="p-home">
+    <div class="callout" id="callout" hidden></div>
+    <div class="home">
+      <div>
+        <div class="seg" id="seg" role="group" aria-label="Lọc việc"></div>
+        <div class="inbox" id="trays"></div>
+      </div>
+      <div class="right">
+      <article class="panel detail" id="detail"></article>
+      <aside class="panel rail">
+        <section><h2><svg class="ico"><use href="#i-chart"/></svg>Ticket đang mở</h2><div id="stats"></div></section>
+        <section><h2><svg class="ico"><use href="#i-cal"/></svg>Lịch hôm nay</h2><ul class="sched" id="sched"></ul></section>
+        <section><h2><svg class="ico"><use href="#i-news"/></svg>Bản tin mới nhất</h2><div class="news" id="news"></div></section>
+      </aside>
+      </div>
+    </div>
+  </section>
+  <section id="p-msgs" class="split" hidden>
+    <div class="panel"><div class="chips" id="msgChips"></div><div class="list" id="msgList"></div></div>
+    <article class="panel reader" id="msgReader"></article>
+  </section>
+  <section id="p-kb" class="split" hidden>
+    <div class="panel"><div class="searchbox"><svg class="ico"><use href="#i-search"/></svg><input type="search" id="q" aria-label="Tìm trong Teams" placeholder="Tìm: tên người, mã ticket, từ khoá…"></div><div class="list" id="kbList"></div></div>
+    <article class="panel reader" id="kbReader"><p class="meta">Chọn một kênh hoặc chat bên trái, hoặc gõ để tìm trong toàn bộ Teams.</p></article>
+  </section>
+  <section id="p-jobs" hidden>
+    <div class="panel"><div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>Lịch</th><th>Lần chạy cuối</th><th>Trạng thái</th><th>Lần tới</th><th></th></tr></thead><tbody id="jobRows"></tbody></table></div>
+    <p class="note"><svg class="ico"><use href="#i-info"/></svg>Tab Teams trong Chrome đọc tin lúc 10:00 và 16:00. Đó không phải job của Windows, và sẽ dừng nếu tab bị đóng.</p></div>
+  </section>
+</main>
+
+<script src="config.js" onerror="0"></script>
+<script src="cloud.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+{ const set = document.documentElement.dataset.icons;   // swap the inline sprite for a library set (Phosphor duotone / Lucide)
+  if (set === 'phosphor' || set === 'lucide') fetch('icons/' + set + '.svg').then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/<svg[^>]*>([\s\S]*)<\/svg>/); if (m) $('#sprite').innerHTML = m[1]; }).catch(() => {}); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = (n, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const JOB = {daily:'Morning Brief', teams:'Teams update', weekly:'Weekly sync-check', import:'Teams KB import', server:'BA Inbox server'};
+const TRAYS = [
+  {k:'reply', t:'Trả lời tin nhắn', s:'Trả lời', c:'var(--rose)', i:'chat'},
+  {k:'ticket', t:'Nghiệm thu ticket', s:'Nghiệm thu', c:'var(--blue)', i:'ticket'},
+  {k:'spec', t:'Đưa vào spec / AC', s:'Spec / AC', c:'var(--green)', i:'spec'},
+  {k:'stuck', t:'Đang kẹt', s:'Kẹt', c:'var(--amber)', i:'stuck'}];
+const STATE_C = {'QA':'var(--rose)', 'In Review':'var(--violet)', 'In Progress':'var(--blue)', 'Ready to deploy':'var(--green)', 'Todo':'var(--grey)'};
+const PAGES = {home:'Hôm nay', msgs:'Bản tin', kb:'Knowledge', jobs:'Jobs'};
+const S = {msgs:[], tasks:[], kb:[], tab:'home', filter:'all', msgFilter:'all', msgSel:null, kbSel:null, done:{}};   // done marks live on the server (out/done.json) so the jobs can read them
+const api = async p => { if (window.BA_API) return BA_API.get(p); const r = await fetch(p, {cache:'no-store'}); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
+const meta = (...parts) => parts.filter(Boolean).map(p => `<span>${esc(p)}</span>`).join('');
+
+// ---------- text helpers ----------
+function inline(t) {
+  return esc(t)
+    .replace(/\[(\d{3,5})\]\((https?:\/\/[^)\s]+)\)/g, (m, a, u) => `<a class="tid" href="${u}" target="_blank" rel="noopener">${a}</a>`)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function md(text) {
+  const out = []; let list = false, first = true;
+  for (const raw of String(text).split('\n')) {
+    const l = raw.trimEnd(), li = l.match(/^\s*[-•]\s+(.*)/);
+    if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if (!l.trim()) continue;
+    const h = l.match(/^#{1,4}\s+(.*)/) || l.match(/^\*\*([^*]+)\*\*\s*$/);
+    out.push(h ? (first ? '<h2>' : '<h3>') + inline(h[1]) + (first ? '</h2>' : '</h3>') : '<p>' + inline(l) + '</p>');
+    first = false;
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+}
+const lines = t => String(t).split('\n').filter(l => l.trim());
+const title = t => (lines(t)[0] || '').replace(/\*\*/g, '').replace(/^\W+\s*/u, '').trim();
+const lead = t => (lines(t)[1] || '').replace(/\*\*/g, '');
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+const pad = n => String(n).padStart(2, '0');
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const dmy = p => String(p).split('-').reverse().slice(0, 2).join('/');
+function when(s) {
+  const d = new Date(s); if (!s || isNaN(d) || d.getFullYear() < 2000) return '—';
+  const now = new Date(), tm = new Date(now); tm.setDate(tm.getDate() + 1); const ye = new Date(now); ye.setDate(ye.getDate() - 1);
+  const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  if (sameDay(d, now)) return 'hôm nay ' + hm;
+  if (sameDay(d, tm)) return 'mai ' + hm;
+  if (sameDay(d, ye)) return 'hôm qua ' + hm;
+  return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + hm;
+}
+const hm24 = s => { const m = String(s).match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/); if (!m) return s; let h = +m[1] % (m[3] ? 12 : 24) + (m[3] === 'PM' ? 12 : 0); return pad(h) + ':' + m[2]; };
+const repeatVi = r => { const m = String(r).match(/(\d+) Hour\(s\), (\d+) Minute\(s\)/); if (!m || (+m[1] === 0 && +m[2] === 0)) return ''; return 'thử lại mỗi ' + (+m[1] ? m[1] + ' giờ ' : '') + (+m[2] ? m[2] + ' phút' : ''); };
+function schedVi(t) {
+  const D = {MON:'T2',TUE:'T3',WED:'T4',THU:'T5',FRI:'T6',SAT:'T7',SUN:'CN'};
+  const st = String(t.stype || '');
+  if (/logon/i.test(st)) return ['Khi đăng nhập máy', ''];
+  if (/One Time/i.test(st)) { const m = String(t.repeat).match(/(\d+) Minute/); return ['Mỗi ' + (m ? m[1] : '?') + ' phút', '']; }
+  let days = /Daily/i.test(st) ? 'Hằng ngày' : String(t.days || '').split(',').map(x => D[x.trim()] || x.trim()).join(', ');
+  if (days === 'T2, T3, T4, T5, T6') days = 'T2–T6';
+  return [days, hm24(t.start)];
+}
+const status = t => {
+  if (t.result === '267009') return {c:'run', s:'Đang chạy', i:'run', v:'var(--blue)'};
+  if (!t.last || /1999|N\/A/.test(t.last) || t.result === '267011') return {c:'', s:'Chưa chạy', i:'dash', v:'var(--grey)'};
+  if (t.result === '0') return {c:'ok', s:'OK', i:'check', v:'var(--green)'};
+  if (t.result === '1') return {c:'warn', s:'Đang chờ, sẽ thử lại', i:'wait', v:'var(--amber)'};
+  return {c:'bad', s:'Lỗi ' + t.result, i:'x', v:'var(--rose)'};
+};
+
+// ---------- parse briefs ----------
+function parse() {
+  const seen = new Set(), items = []; let stats = null;
+  for (const m of S.msgs) {
+    if (seen.has(m.job)) continue; seen.add(m.job);
+    let sec = '';
+    for (const l of m.text.split('\n')) {
+      const s = l.trim();
+      if (/^📊/.test(s) && !stats) { stats = [...s.matchAll(/([A-Za-z ]+?)\s+(\d+)(?=\s*·|$)/g)].map(x => [x[1].replace(/^[^A-Za-z]+/, '').trim(), +x[2]]); continue; }
+      if (/^\*\*/.test(s)) { sec = /chưa vào spec|Quyết định/i.test(s) ? 'spec' : /Kẹt/i.test(s) ? 'stuck' : /(Cần bạn|Việc của bạn|Chờ bạn)/i.test(s) ? 'act' : ''; continue; }
+      const li = s.match(/^[-•]\s+(.*)/); if (!li || !sec) continue;
+      let text = li[1], k = sec;
+      if (sec === 'act') k = /^🎫/u.test(text) ? 'ticket' : /spec\/AC|spec \/ AC|vào spec/i.test(text) ? 'spec' : 'reply';
+      text = text.replace(/^[💬🎫📄]️?\s*/u, '');
+      items.push({k, text, job: m.job, period: m.period, id: keyOf(m.job, text)});
+    }
+  }
+  return {items, stats};
+}
+
+function renderHome() {
+  const {items, stats} = parse(), open = items.filter(i => !S.done[i.id]);
+  const brief = S.msgs.find(m => m.job === 'daily'), qa = (stats || []).find(s => s[0] === 'QA');
+  $('#cHome').textContent = open.length || '';
+  if (S.tab === 'home') $('#psub').textContent = `${open.length} việc đang chờ bạn` + (qa ? `, ${qa[1]} ticket ở QA` : '') + '.';
+  const ld = brief ? lead(brief.text).replace(/\*\*/g, '') : '';
+  $('#callout').hidden = !ld;
+  $('#callout').innerHTML = ld ? `${ico('spark')}<div><b>Ưu tiên hôm nay.</b> ${esc(ld)}</div>` : '';
+  const cnt = k => open.filter(i => i.k === k).length;
+  const visible = TRAYS.flatMap(tr => open.filter(i => i.k === tr.k && (S.filter === 'all' || S.filter === tr.k)));
+  const selIt = visible.find(i => i.id === S.sel) || visible[0]; S.sel = selIt ? selIt.id : null;
+  if (document.documentElement.dataset.layout === 'mail') {
+    const tr = selIt && TRAYS.find(t => t.k === selIt.k);
+    $('#detail').style.setProperty('--c', tr ? tr.c : 'var(--focus)');
+    $('#detail').innerHTML = selIt ? `<span class="kind">${ico(tr.i)}${tr.t}</span><div class="big">${inline(selIt.text)}</div><div class="meta">${meta('Từ ' + (JOB[selIt.job] || selIt.job), 'ngày ' + dmy(selIt.period))}</div>
+      <div class="acts"><button class="btn primary" data-donebtn="${esc(selIt.id)}">${ico('check')}Đánh dấu xong</button><button class="btn" data-openmsg="${esc(selIt.job)}">${ico('news')}Mở bản tin gốc</button></div>` : `<div class="empty">${ico('check')} Hết việc rồi.</div>`;
+  }
+  if (S.filter !== 'all' && !cnt(S.filter)) S.filter = 'all';   // a tab that emptied out falls back to "all"
+  $('#seg').innerHTML = [{k:'all', s:'Tất cả', i:'all'}, ...TRAYS.filter(t => cnt(t.k))].map(t => `<button data-f="${t.k}" aria-pressed="${S.filter === t.k}" style="${t.c ? '--c:' + t.c : ''}">${ico(t.i)}${t.s}<span class="n">${t.k === 'all' ? open.length : cnt(t.k)}</span></button>`).join('');
+  // open groups first; groups with nothing left fold into one slim line at the bottom
+  const groups = TRAYS.filter(tr => S.filter === 'all' || S.filter === tr.k).sort((a, b) => !cnt(a.k) - !cnt(b.k));
+  $('#trays').innerHTML = groups.map(tr => {
+    const all = items.filter(i => i.k === tr.k), op = all.filter(i => !S.done[i.id]), dn = all.length - op.length;
+    if (S.filter === 'all' && !all.length) return '';
+    if (!op.length) return `<div class="group folded" style="--c:${tr.c}"><div class="group-h">${ico('check')}<span>${tr.t}</span><span class="n">xong ${dn}</span><button class="undo" data-undo="${tr.k}">Bỏ đánh dấu</button></div></div>`;
+    return `<div class="group" style="--c:${tr.c}"><div class="group-h">${ico(tr.i)}${tr.t}<span class="n">${op.length}</span></div>
+      ${op.length ? `<ul>${op.map(i => `<li class="row${i.id === S.sel ? ' sel' : ''}" data-id="${esc(i.id)}"><div><div class="item-in"><input type="checkbox" class="check" data-done="${esc(i.id)}" aria-label="Đánh dấu xong"><div><div class="txt">${inline(i.text)}</div><div class="src">${meta(JOB[i.job] || i.job, dmy(i.period))}</div></div></div></div></li>`).join('')}</ul>` : `<div class="none">${ico('check')}Không còn việc nào.</div>`}
+      ${dn ? `<button class="donefold" data-undo="${tr.k}">Đã xong ${dn} việc. Bỏ đánh dấu</button>` : ''}</div>`;
+  }).join('') || '<div class="empty">Chưa có bản tin nào.</div>';
+  if (stats && stats.length) {
+    $('#stats').innerHTML = `<div class="bar" role="img" aria-label="${esc(stats.map(s => s[0] + ' ' + s[1]).join(', '))}">${stats.filter(s => s[1]).map(s => `<span style="flex:${s[1]};background:${STATE_C[s[0]] || 'var(--grey)'}" title="${esc(s[0])} ${s[1]}"></span>`).join('')}</div>
+      <div class="legend">${stats.map(s => `<div><i style="background:${STATE_C[s[0]] || 'var(--grey)'}"></i><b>${s[1]}</b><span>${esc(s[0])}</span></div>`).join('')}</div>
+      <p class="note">Theo ${esc(JOB.daily)} ngày ${esc(brief ? dmy(brief.period) : '')}</p>`;
+  } else $('#stats').innerHTML = '<div class="meta">Chưa có số liệu.</div>';
+  const now = new Date(), today = [];
+  for (const t of S.tasks) {
+    if (/logon/i.test(t.stype) || /One Time/i.test(t.stype)) continue;
+    const runs = !/Weekly/i.test(t.stype) || String(t.days).includes(['SUN','MON','TUE','WED','THU','FRI','SAT'][now.getDay()]);
+    if (runs) today.push({at: hm24(t.start), name: t.title, done: t.sent === now.toLocaleDateString('sv-SE')});
+  }
+  today.push({at: '10:00', name: 'Tab Teams đọc tin'}, {at: '16:00', name: 'Tab Teams đọc tin'});
+  today.sort((a, b) => a.at.localeCompare(b.at));
+  const cur = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  $('#sched').innerHTML = today.map(x => `<li class="${x.at < cur ? 'past' : ''}"><span class="t">${esc(x.at)}</span><span>${esc(x.name)}</span>${x.done ? `<span class="tag ok" title="đã có bản tin">${ico('check')}<span class="tt">có bản tin</span></span>` : '<span></span>'}</li>`).join('');
+  const seen = new Set();
+  $('#news').innerHTML = S.msgs.filter(m => !seen.has(m.job) && seen.add(m.job)).map(m => `<button data-i="${S.msgs.indexOf(m)}"><h3>${esc(title(m.text))}</h3><p>${esc(lead(m.text))}</p><div class="meta">${meta(JOB[m.job] || m.job, when(m.mtime))}</div></button>`).join('') || '<div class="meta">Chưa có bản tin.</div>';
+}
+
+function renderMsgs() {
+  $('#cMsgs').textContent = S.msgs.length || '';
+  const jobs = ['all', ...new Set(S.msgs.map(m => m.job))];
+  $('#msgChips').innerHTML = jobs.map(j => `<button class="chip" data-j="${esc(j)}" aria-pressed="${j === S.msgFilter}">${esc(j === 'all' ? 'Tất cả' : JOB[j] || j)}</button>`).join('');
+  const list = S.msgs.map((m, i) => ({m, i})).filter(x => S.msgFilter === 'all' || x.m.job === S.msgFilter);
+  if ((S.msgSel === null || !list.some(x => x.i === S.msgSel)) && list.length) S.msgSel = list[0].i;
+  $('#msgList').innerHTML = list.map(({m, i}) => `<button class="item" data-i="${i}" aria-current="${i === S.msgSel}"><b>${esc(title(m.text))}</b><span class="meta">${meta(JOB[m.job] || m.job, when(m.mtime))}</span></button>`).join('') || '<p class="meta">Chưa có bản tin.</p>';
+  const m = S.msgs[S.msgSel];
+  $('#msgReader').innerHTML = m ? `<div class="meta">${meta(JOB[m.job] || m.job, 'ngày ' + dmy(m.period), 'lưu ' + when(m.mtime))}</div>` + md(m.text) : '';
+}
+
+const rx = q => new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+function renderKbList(hits) {
+  $('#cKb').textContent = S.kb.length || '';
+  if (hits) {
+    const q = $('#q').value.trim();
+    $('#kbList').innerHTML = hits.length ? hits.map(h => `<button class="item" data-kb="${esc(h.source)}"><b>${esc(h.source)}</b><span class="meta"><span>${esc(h.where)}</span></span><div class="txt">${esc(h.line).replace(rx(q), s => '<mark>' + s + '</mark>')}</div></button>`).join('') : '<p class="meta">Không tìm thấy.</p>';
+    return;
+  }
+  $('#kbList').innerHTML = S.kb.map(k => `<button class="item" data-kb="${esc(k.name)}" aria-current="${k.name === S.kbSel}"><b>${esc(k.title)}</b><span class="meta">${meta(k.kind, Math.max(1, Math.round(k.size / 1024)) + ' KB', when(k.updated))}</span></button>`).join('');
+}
+async function openKb(name) {
+  S.kbSel = name; if (!$('#q').value.trim()) renderKbList();
+  const r = await api('/api/kb/file?name=' + encodeURIComponent(name)), q = $('#q').value.trim();
+  let html = '<pre>' + esc(r.text) + '</pre>';
+  if (q.length > 1) html = html.replace(rx(q), s => '<mark>' + s + '</mark>');
+  $('#kbReader').innerHTML = `<h2>${esc(name)}</h2>` + html;
+  const mk = $('#kbReader mark'); if (mk) mk.scrollIntoView({block: 'center'});
+}
+
+const RES = {sent:'đã gửi', waiting:'chờ dữ liệu', failed:'thất bại', ok:'ok'};
+function renderJobs() {
+  $('#lights').innerHTML = S.tasks.map(t => { const st = status(t), [, at] = schedVi(t); return `<li title="${esc(st.s)}"><span class="j-${st.c}">${ico(st.i)}</span><span>${esc(t.title)}</span><span class="t">${esc(at)}</span></li>`; }).join('');
+  $('#jobRows').innerHTML = S.tasks.map(t => { const st = status(t), rp = repeatVi(t.repeat), [days, at] = schedVi(t); return `<tr>
+    <td data-l="Job"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.desc)}</div>${t.log.length ? `<details><summary>${t.log.length} lần chạy gần đây</summary><ul class="tries">${t.log.slice(0, 12).map(x => `<li><span class="num">${esc(x.at.slice(5).replace('-', '/'))}</span><span class="r-${esc(x.result)}">${esc(RES[x.result] || '…')}</span>${x.why ? `<span>${esc(x.why.replace(/^collector failed: /, ''))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}</div></td>
+    <td data-l="Lịch"><span class="nw">${esc(days)}${at ? `, <b class="num">${esc(at)}</b>` : ''}</span>${rp && !/One Time/i.test(t.stype) ? `<div class="sub">${esc(rp)}</div>` : ''}</td>
+    <td data-l="Lần chạy cuối"><span class="nw num">${esc(when(t.last))}</span>${t.sent ? `<div class="sub">bản tin ngày ${esc(dmy(t.sent))}</div>` : ''}</td>
+    <td data-l="Trạng thái"><span class="status" style="--sc:${st.v}">${ico(st.i)}${esc(st.s)}</span></td>
+    <td data-l="Lần tới"><span class="nw num">${esc(when(t.next))}</span></td>
+    <td data-l="">${t.job === 'server' ? '' : `<button class="btn" data-run="${esc(t.task)}">${ico('play')}Chạy ngay</button>`}</td></tr>`; }).join('');
+}
+
+function setHead() {
+  $('#ptitle').textContent = PAGES[S.tab];
+  if (S.tab === 'msgs') $('#psub').textContent = 'Mọi bản tin các job đã viết, mới nhất ở trên.';
+  if (S.tab === 'kb') $('#psub').textContent = 'Tin nhắn Teams đã lưu về máy: kênh, chat và bản tóm tắt.';
+  if (S.tab === 'jobs') { const ok = S.tasks.filter(t => ['ok', 'run'].includes(status(t).c)).length; $('#psub').textContent = `${S.tasks.length} job trong Task Scheduler, ${ok} đang ổn.`; }
+}
+async function load(tries = 0) {
+  try {
+    if (tries) await new Promise(r => setTimeout(r, 800 * tries));
+    const [m, t, k, d] = await Promise.all([api('/api/messages'), api('/api/tasks'), api('/api/kb'), api('/api/done')]);
+    S.msgs = m.items; S.tasks = t.items; S.kb = k.items; S.done = d || {};
+    const old = JSON.parse(localStorage.getItem('baDone') || 'null');   // one-time move of old browser-only marks
+    if (old) { parse().items.forEach(i => { if (old[i.job + ':' + hash(i.text)] && !S.done[i.id]) markDone(i.id, true); }); localStorage.removeItem('baDone'); }
+    renderHome(); renderMsgs(); renderJobs(); if (!$('#q').value.trim()) renderKbList(); setHead();
+  } catch (e) { if (e.message === 'login') return; if (tries < 3) return load(tries + 1); $('#psub').textContent = 'Không đọc được dữ liệu (' + e.message + ').' + (window.BA_API ? ' Kiểm tra mạng hoặc IP có trong danh sách cho phép không.' : ' Server còn chạy không?'); }
+}
+
+function show(tab) {
+  if (!PAGES[tab]) tab = 'home';
+  S.tab = tab;
+  document.querySelectorAll('.navi button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  Object.keys(PAGES).forEach(id => { const el = $('#p-' + id); el.hidden = id !== tab; if (id === tab) { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); } });
+  history.replaceState(null, '', location.search + '#' + tab);
+  if (tab === 'home') renderHome(); setHead();
+}
+// stable key: ticket numbers + Slack permalinks in the item, so a reworded brief keeps the same key
+function keyOf(job, text) {
+  const ids = [...new Set(text.match(/\b[A-Z]{3,}-\d{3,}\b|\/p\d{10,}/g) || [])].sort();
+  return job + ':' + (ids.length ? ids.join('|') : hash(text.replace(/\s+/g, ' ').trim().toLowerCase()));
+}
+function markDone(id, on) {
+  const it = parse().items.find(i => i.id === id);
+  if (on) S.done[id] = {at: new Date().toISOString()}; else delete S.done[id];
+  if (window.BA_API) return BA_API.done(id, on, it ? it.job : '', it ? it.text : '').catch(() => {});
+  fetch('/api/done', {method: 'POST', headers: {'X-BA': '1', 'Content-Type': 'application/json'},
+    body: JSON.stringify({key: id, done: on, job: it ? it.job : '', text: it ? it.text : ''})}).catch(() => {});
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('.navi').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
+$('#seg').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderHome(); } });
+$('#trays').addEventListener('change', e => {
+  const c = e.target.closest('[data-done]'); if (!c) return;
+  markDone(c.dataset.done, true);
+  if (reduced) return renderHome();
+  setTimeout(() => c.closest('.row').classList.add('gone'), 180);
+  setTimeout(renderHome, 620);
+});
+$('#detail').addEventListener('click', e => {
+  const d = e.target.closest('[data-donebtn]'), o = e.target.closest('[data-openmsg]');
+  if (d) { markDone(d.dataset.donebtn, true); S.sel = null; renderHome(); }
+  if (o) { S.msgSel = S.msgs.findIndex(m => m.job === o.dataset.openmsg); S.msgFilter = 'all'; renderMsgs(); show('msgs'); }
+});
+$('#trays').addEventListener('click', e => {
+  const r = e.target.closest('.row');
+  if (r && document.documentElement.dataset.layout === 'mail' && !e.target.closest('input,a')) { S.sel = r.dataset.id; renderHome(); return; }
+  const u = e.target.closest('[data-undo]'); if (!u) return; parse().items.filter(i => i.k === u.dataset.undo && S.done[i.id]).forEach(i => markDone(i.id, false)); renderHome(); });
+$('#news').addEventListener('click', e => { const c = e.target.closest('button'); if (c) { S.msgSel = +c.dataset.i; S.msgFilter = 'all'; renderMsgs(); show('msgs'); } });
+$('#msgChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { S.msgFilter = c.dataset.j; S.msgSel = null; renderMsgs(); } });
+$('#msgList').addEventListener('click', e => { const c = e.target.closest('.item'); if (c) { S.msgSel = +c.dataset.i; renderMsgs(); } });
+$('#kbList').addEventListener('click', e => { const c = e.target.closest('.item'); if (c) openKb(c.dataset.kb); });
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(async () => { const q = $('#q').value.trim(); if (q.length < 2) return renderKbList(); renderKbList((await api('/api/search?q=' + encodeURIComponent(q))).items); }, 250); });
+$('#jobRows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-run]'); if (!b) return;
+  b.disabled = true; b.innerHTML = ico('run') + 'Đang chạy…';
+  try { const r = window.BA_API ? await BA_API.run(b.dataset.run) : await (await fetch('/api/run?task=' + encodeURIComponent(b.dataset.run), {method: 'POST', headers: {'X-BA': '1'}})).json(); b.textContent = r.ok ? 'Đang tạo bản tin, 3–5 phút' : 'Lỗi'; }
+  catch { b.textContent = 'Lỗi'; }
+  setTimeout(load, 4000);
+});
+const d = new Date().toLocaleDateString('vi-VN', {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'});
+$('#today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+show((location.hash || '#home').slice(1));
+load(); setInterval(() => load(), 60000);
+}
+</script>
+</body>
+</html>
