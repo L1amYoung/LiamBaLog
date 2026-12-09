@@ -506,6 +506,7 @@ function schedVi(t) {
 }
 const status = t => {
   if (t.result === '267009') return {c:'run', s:'Đang chạy', i:'run', v:'var(--blue)'};
+  if (t.result === 'queued') return {c:'warn', s:'Chờ máy nhận việc', i:'wait', v:'var(--amber)'};
   if (!t.last || /1999|N\/A/.test(t.last) || t.result === '267011') return {c:'', s:'Chưa chạy', i:'dash', v:'var(--grey)'};
   if (t.result === '0') return {c:'ok', s:'OK', i:'check', v:'var(--green)'};
   if (t.result === '1') return {c:'warn', s:'Đang chờ, sẽ thử lại', i:'wait', v:'var(--amber)'};

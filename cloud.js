@@ -43,7 +43,7 @@
     else if (d < new Date()) d.setDate(d.getDate() + 1);
     return d.toISOString();
   }
-  const RESULT = {ok: '0', failed: '1', running: '267009', queued: '267009'};
+  const RESULT = {ok: '0', failed: '1', running: '267009', queued: 'queued'};
   async function tasks() {
     const [cfg, runs, msgs] = await Promise.all([
       rest('ba_config?select=data'), rest('ba_runs?select=job,period,status,runner,created_at,finished_at,log&order=created_at.desc&limit=200'),
